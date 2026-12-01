@@ -24,6 +24,22 @@ const SITES = [
     blurb: "Another place to catch the game live.",
     tone: "from-signal/25 via-ink-800/60 to-ink-950",
   },
+  {
+    id: "live-matches-2",
+    label: "Live matches",
+    name: "More live matches",
+    url: "https://crackstreams.sc",
+    blurb: "Another place to catch the game live.",
+    tone: "from-signal/25 via-ink-800/60 to-ink-950",
+  },
+  {
+    id: "live-matches-2",
+    label: "Live matches",
+    name: "More live matches",
+    url: "https://baller24.st",
+    blurb: "Another place to catch the game live.",
+    tone: "from-signal/25 via-ink-800/60 to-ink-950",
+  },
 ];
 
 /** Live matches: sites to watch games live. */
