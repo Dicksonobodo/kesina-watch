@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { motion } from "motion/react";
-import { Clapperboard, Gamepad2, Gauge, House, Trophy, UserRound, WifiOff } from "lucide-react";
+import { Clapperboard, Gamepad2, Gauge, House, Trophy, Tv, UserRound, WifiOff } from "lucide-react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useAuth, isFirebaseConfigured } from "@/features/auth/AuthProvider";
 import { useAccount } from "@/features/account/AccountProvider";
@@ -9,10 +9,12 @@ import { Logo } from "@/components/ui/Logo";
 import { Avatar } from "@/components/ui/Avatar";
 import { useGameIdentity } from "@/lib/gameIdentity";
 import { cn } from "@/lib/cn";
+import { preloadPages } from "@/lib/preload";
 
 const NAV = [
   { to: "/", label: "Home", icon: House, end: true },
   { to: "/movies", label: "Movies", icon: Clapperboard },
+  { to: "/matches", label: "Matches", icon: Tv },
   { to: "/sports", label: "Sports", icon: Trophy },
   { to: "/games", label: "Games", icon: Gamepad2 },
   // On phones, Profile is the avatar in the top bar (the tab bar holds the main sections).
@@ -26,6 +28,8 @@ export function AppShell() {
   const online = useOnline();
   const { admin } = useAccount();
   const game = useGameIdentity(Boolean(user));
+  // Fetch the other main tabs in the background, so switching to them is instant.
+  useEffect(() => preloadPages(), []);
 
   return (
     <div className="relative min-h-dvh overflow-x-clip lg:pl-72">
@@ -90,7 +94,7 @@ export function AppShell() {
       </main>
 
       {/* Mobile tab bar */}
-      <nav className={cn("glass-strong fixed inset-x-3 bottom-[max(.75rem,env(safe-area-inset-bottom))] z-40 grid h-16 rounded-[22px] px-1.5 lg:hidden", admin ? "grid-cols-5" : "grid-cols-4")}>
+      <nav className={cn("glass-strong fixed inset-x-3 bottom-[max(.75rem,env(safe-area-inset-bottom))] z-40 grid h-16 rounded-[22px] px-1.5 lg:hidden", admin ? "grid-cols-6" : "grid-cols-5")}>
         {[...NAV.filter((n) => !n.desktopOnly && !n.hidden), ...(admin ? [ADMIN_NAV] : [])].map((item) => (
           <TabLink key={item.to} {...item} />
         ))}
@@ -186,9 +190,19 @@ function OfflineBanner() {
   );
 }
 
+// Shown while a page's code downloads. It waits a moment first: a quick load (most, once the
+// tabs are preloaded) then shows no placeholder flash at all.
+const PLACEHOLDER_DELAY_MS = 200;
+
 function PageLoading() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setShow(true), PLACEHOLDER_DELAY_MS);
+    return () => clearTimeout(t);
+  }, []);
+  if (!show) return null;
   return (
-    <div className="space-y-4 pt-2">
+    <div className="space-y-4 pt-2" role="status" aria-label="Loading page">
       <div className="skeleton h-4 w-32 rounded-full" />
       <div className="skeleton h-12 w-2/3 max-w-md rounded-2xl" />
       <div className="skeleton h-14 w-full rounded-full" />
@@ -200,7 +214,7 @@ function Ambient() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <div className="absolute -top-40 left-1/4 size-[520px] rounded-full bg-signal/[.06] blur-[120px]" />
-      <div className="absolute -right-40 bottom-0 size-[480px] rounded-full bg-violet-600/[.08] blur-[120px]" />
+      <div className="absolute -right-40 bottom-0 size-[480px] rounded-full bg-white/[.025] blur-[120px]" />
     </div>
   );
 }

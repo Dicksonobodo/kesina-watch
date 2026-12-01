@@ -1,23 +1,42 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "@/features/auth/AuthProvider";
 import { ProtectedRoute } from "@/features/auth/ProtectedRoute";
 import { AccountProvider } from "@/features/account/AccountProvider";
 import { AppShell } from "@/components/layout/AppShell";
 import { Splash } from "@/components/layout/Splash";
+import { preloadable } from "@/lib/preload";
 
-// Each page's code downloads only when it's first opened (faster first load on phones).
-const page = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
+// Each page's code downloads only when it's first opened (faster first load on phones). The main
+// tabs ({ preload: true }) also download in the background once the app is open (see lib/preload).
+// A page whose code is already here renders straight away: through React.lazy it would still wait
+// a round and show the loading placeholder for ~300ms, even with nothing left to download.
+const page = (load, name, { preload = false } = {}) => {
+  let Loaded = null;
+  const loadOnce = () =>
+    load().then((m) => {
+      Loaded = m[name];
+      return m;
+    });
+  if (preload) preloadable(loadOnce);
+  const Lazy = lazy(() => loadOnce().then((m) => ({ default: m[name] })));
+  return function Page(props) {
+    // Chosen once per visit, so a page never remounts (and loses its state) when its code arrives.
+    const [Component] = useState(() => Loaded ?? Lazy);
+    return <Component {...props} />;
+  };
+};
 const AuthPage = page(() => import("@/features/auth/AuthPage"), "AuthPage");
-const MoviesPage = page(() => import("@/features/movies/MoviesPage"), "MoviesPage");
-const SportsPage = page(() => import("@/features/sports/SportsPage"), "SportsPage");
-const ProfilePage = page(() => import("@/features/profile/ProfilePage"), "ProfilePage");
+const MoviesPage = page(() => import("@/features/movies/MoviesPage"), "MoviesPage", { preload: true });
+const MatchesPage = page(() => import("@/features/matches/MatchesPage"), "MatchesPage", { preload: true });
+const SportsPage = page(() => import("@/features/sports/SportsPage"), "SportsPage", { preload: true });
+const ProfilePage = page(() => import("@/features/profile/ProfilePage"), "ProfilePage", { preload: true });
 const AdminPage = page(() => import("@/features/admin/AdminPage"), "AdminPage");
-const HomeScreen = page(() => import("@/features/start/HomeScreen"), "HomeScreen");
+const HomeScreen = page(() => import("@/features/start/HomeScreen"), "HomeScreen", { preload: true });
 
 // Games: each page loads when first opened.
-const GamesLayout = page(() => import("@/features/games/GamesProvider"), "GamesLayout");
-const GamesHub = page(() => import("@/features/games/GamesHub"), "GamesHub");
+const GamesLayout = page(() => import("@/features/games/GamesProvider"), "GamesLayout", { preload: true });
+const GamesHub = page(() => import("@/features/games/GamesHub"), "GamesHub", { preload: true });
 const QuizGame = page(() => import("@/features/games/QuizGame"), "QuizGame");
 const GuessPlayer = page(() => import("@/features/games/GuessPlayer"), "GuessPlayer");
 const HigherLower = page(() => import("@/features/games/HigherLower"), "HigherLower");
@@ -50,6 +69,7 @@ export default function App() {
                 <Route element={<AppShell />}>
                   <Route index element={<HomeScreen />} />
                   <Route path="movies" element={<MoviesPage />} />
+                  <Route path="matches" element={<MatchesPage />} />
                   <Route path="sports" element={<SportsPage />} />
                   <Route path="games" element={<GamesLayout />}>
                     <Route index element={<GamesHub />} />

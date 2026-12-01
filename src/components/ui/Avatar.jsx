@@ -28,7 +28,7 @@ export function Avatar({ user, emoji, className }) {
   return (
     <span
       className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-signal to-emerald-500 font-display text-xs font-bold text-ink-950",
+        "grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-signal to-amber-700 font-display text-xs font-bold text-ink-950",
         className,
       )}
     >

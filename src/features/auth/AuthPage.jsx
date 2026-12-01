@@ -239,7 +239,7 @@ const PERKS = [
 function Showcase() {
   return (
     <div className="relative hidden overflow-hidden border-r border-white/[.06] bg-ink-900 lg:flex lg:flex-col">
-      <div className="absolute -top-32 -left-24 size-[520px] rounded-full bg-violet-600/20 blur-[120px]" />
+      <div className="absolute -top-32 -left-24 size-[520px] rounded-full bg-signal/[.08] blur-[120px]" />
       <div className="absolute right-0 bottom-0 size-[420px] rounded-full bg-signal/[.08] blur-[110px]" />
 
       <div className="relative p-10">

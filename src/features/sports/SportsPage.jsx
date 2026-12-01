@@ -512,7 +512,7 @@ function NewsCard({ item, featured }) {
 const SOURCE_TINT = { "BBC Sport": ["#ffd230", "#2a2a12"], "Sky Sports": ["#e10a1e", "#22070b"], ESPN: ["#d00", "#200608"] };
 
 function NewsArt({ item }) {
-  const [accent, deep] = SOURCE_TINT[item.source] ?? ["#c6ff3d", "#0f1a06"];
+  const [accent, deep] = SOURCE_TINT[item.source] ?? ["#d9a441", "#1a1407"];
   const words = item.title.split(" ").slice(0, 4).join(" ");
   return (
     <div

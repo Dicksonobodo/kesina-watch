@@ -73,7 +73,7 @@ export function Keepy() {
     cv.height = H * dpr;
     const ctx = cv.getContext("2d");
     ctx.scale(dpr, dpr);
-    const accent = getComputedStyle(cv).getPropertyValue("--color-signal").trim() || "#c6ff3d";
+    const accent = getComputedStyle(cv).getPropertyValue("--color-signal").trim() || "#d9a441";
 
     const g = (game.current = { x: W / 2, y: 170, vx: 0, vy: 0, rot: 0, hits: 0, started: false, over: false, floaters: [], last: performance.now(), bob: 0 });
     const radius = () => Math.max(22, 36 - g.hits * 0.12);

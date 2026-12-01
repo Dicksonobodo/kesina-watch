@@ -16,7 +16,7 @@ const centre = (i) => [50 + (i % 3) * 100, 50 + Math.floor(i / 3) * 100];
 export function Mark({ mark, i, size = 26, delay = 0, faded = false }) {
   const [cx, cy] = centre(i);
   const draw = { initial: { pathLength: 0, opacity: 0 }, animate: { pathLength: 1, opacity: 1 } };
-  const glow = { filter: `drop-shadow(0 0 6px ${mark === "X" ? "rgba(198,255,61,.55)" : "rgba(255,93,143,.55)"})` };
+  const glow = { filter: `drop-shadow(0 0 6px ${mark === "X" ? "color-mix(in srgb, var(--color-signal) 55%, transparent)" : "rgba(255,93,143,.55)"})` };
   if (mark === "X")
     return (
       <g style={{ ...glow, opacity: faded ? 0.25 : 1, transition: "opacity .4s" }} stroke={X_COLOR} strokeWidth="11" strokeLinecap="round" fill="none">

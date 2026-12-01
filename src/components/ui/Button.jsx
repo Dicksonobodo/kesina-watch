@@ -3,7 +3,7 @@ import { Spinner } from "./Spinner";
 
 const variants = {
   primary:
-    "bg-signal text-ink-950 hover:bg-signal-dim shadow-[0_0_0_1px_rgb(198_255_61/.35),0_10px_34px_-10px_rgb(198_255_61/.7)] hover:shadow-[0_0_0_1px_rgb(198_255_61/.5),0_14px_44px_-10px_rgb(198_255_61/.9)]",
+    "bg-signal text-ink-950 hover:bg-signal-dim shadow-[0_0_0_1px_rgb(217_164_65/.3),0_10px_30px_-12px_rgb(217_164_65/.5)] hover:shadow-[0_0_0_1px_rgb(217_164_65/.45),0_14px_38px_-12px_rgb(217_164_65/.65)]",
   light: "bg-mist-100 text-ink-950 hover:bg-white",
   ghost: "glass text-mist-100 hover:bg-white/[.08]",
   subtle: "text-mist-300 hover:bg-white/5 hover:text-mist-100",

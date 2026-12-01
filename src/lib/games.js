@@ -36,4 +36,4 @@ export async function gamesApi(action, body = {}, { signal } = {}) {
   return data;
 }
 
-export const THEME_COLORS = { lime: "#c6ff3d", sky: "#4cc9f0", rose: "#ff5d8f", gold: "#ffc53d", violet: "#a78bfa" };
+export const THEME_COLORS = { lime: "#d9a441", sky: "#4cc9f0", rose: "#ff5d8f", gold: "#ffc53d", violet: "#a78bfa" };

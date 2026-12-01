@@ -2,7 +2,7 @@ import { useState } from "react";
 import { cn } from "@/lib/cn";
 
 // Real poster when we have one; otherwise generated cinematic art from a palette.
-export function Poster({ src, title, year, palette = ["#c6ff3d", "#0f7b5f", "#04140f"], className }) {
+export function Poster({ src, title, year, palette = ["#d9a441", "#6b4a17", "#141007"], className }) {
   const [failed, setFailed] = useState(false);
   const [a, b, c] = palette;
   const showImage = src && !failed;

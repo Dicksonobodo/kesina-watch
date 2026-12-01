@@ -121,8 +121,8 @@ const ARTS = {
       <>
         <defs>
           <linearGradient id="jersey" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#c6ff3d" />
-            <stop offset="1" stopColor="#7fb81f" />
+            <stop offset="0" stopColor="#e3b45a" />
+            <stop offset="1" stopColor="#a87a2a" />
           </linearGradient>
         </defs>
         <path d="M112 18 L142 10 Q160 30 178 10 L208 18 L246 52 L222 76 L206 62 L206 148 L114 148 L114 62 L98 76 L74 52 Z" fill="url(#jersey)" stroke="#0a0a0f" strokeOpacity=".35" strokeWidth="2" strokeLinejoin="round" />

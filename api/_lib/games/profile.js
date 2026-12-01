@@ -26,7 +26,7 @@ export const AVATARS = [
 ];
 
 export const THEMES = [
-  { id: "lime", name: "Lime", color: "#c6ff3d", cost: 0 },
+  { id: "lime", name: "Classic", color: "#d9a441", cost: 0 },
   { id: "sky", name: "Sky", color: "#4cc9f0", cost: 150 },
   { id: "rose", name: "Rose", color: "#ff5d8f", cost: 150 },
   { id: "gold", name: "Gold", color: "#ffc53d", cost: 300 },

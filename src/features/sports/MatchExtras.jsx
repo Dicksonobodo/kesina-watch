@@ -34,7 +34,7 @@ export function Highlights({ clips, onPlay }) {
             <div className="relative aspect-video overflow-hidden rounded-2xl bg-ink-800 ring-1 ring-white/10">
               {c.thumbnail && <img src={c.thumbnail} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-105" />}
               <span className="absolute inset-0 grid place-items-center bg-black/25 transition group-hover:bg-black/10">
-                <span className="grid size-11 place-items-center rounded-full bg-signal text-ink-950 shadow-[0_0_30px_-6px_rgb(198_255_61/.8)]">
+                <span className="grid size-11 place-items-center rounded-full bg-signal text-ink-950 shadow-[0_0_30px_-6px_var(--color-signal)]">
                   <Play className="ml-0.5 size-5" fill="currentColor" />
                 </span>
               </span>

@@ -291,7 +291,7 @@ function WatchButton({ clips, onPlay }) {
   if (!full && !goals.length) return null;
   return (
     <div className="relative mt-3 flex justify-center">
-      <button onClick={() => onPlay(full ?? goals[0])} className="inline-flex items-center gap-2 rounded-full bg-signal px-4 py-2 text-[13px] font-bold text-ink-950 shadow-[0_0_30px_-8px_rgb(198_255_61/.8)] transition hover:brightness-110 active:scale-95">
+      <button onClick={() => onPlay(full ?? goals[0])} className="inline-flex items-center gap-2 rounded-full bg-signal px-4 py-2 text-[13px] font-bold text-ink-950 shadow-[0_0_30px_-8px_var(--color-signal)] transition hover:brightness-110 active:scale-95">
         <Play className="size-3.5" fill="currentColor" />
         {full ? "Watch highlights" : goals.length === 1 ? "Watch the goal" : `Watch the goals (${goals.length})`}
       </button>
