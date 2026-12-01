@@ -12,7 +12,7 @@ const SITES = [
     id: "live-matches",
     label: "Live matches",
     name: "Watch live matches",
-    url: "",
+    url: "https://www.score808live.tv",
     blurb: "Football and more, streaming live. Tap Watch now and join the game.",
     tone: "from-rose-600/55 via-rose-950/40 to-ink-950",
   },
