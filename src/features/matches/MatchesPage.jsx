@@ -16,6 +16,14 @@ const SITES = [
     blurb: "Football and more, streaming live. Tap Watch now and join the game.",
     tone: "from-rose-600/55 via-rose-950/40 to-ink-950",
   },
+  {
+    id: "live-matches-2",
+    label: "Live matches",
+    name: "More live matches",
+    url: "https://famelack.com",
+    blurb: "Another place to catch the game live.",
+    tone: "from-signal/25 via-ink-800/60 to-ink-950",
+  },
 ];
 
 /** Live matches: sites to watch games live. */
