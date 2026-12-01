@@ -10,7 +10,7 @@ const SITES = [
     id: "free-movies",
     label: "Free movies",
     name: "Watch and Download here",
-    url: "https://phono.cc",
+    url: "https://reelix.ac/?hl=en",
     blurb: "Full-length films, free to watch: classics, action, family and more.",
     tone: "from-signal/30 via-ink-800/60 to-ink-950",
   },
