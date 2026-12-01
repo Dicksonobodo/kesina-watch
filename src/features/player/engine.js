@@ -7,9 +7,14 @@ import { canRelay, relayMirrorUrl, relayUrl } from "@/lib/relay";
  *   playlist with a separate audio playlist (no master) gets a small master built here, so
  *   the sound plays too.
  * - DASH: dash.js (loaded only when needed).
+ * - mode "direct": straight from the video's own server. hls.js asks without saying which site
+ *   the viewer is on (some servers refuse requests from other sites but not anonymous ones).
+ * - mode "native": HLS straight from its server through the browser's own player, which, unlike
+ *   hls.js, doesn't need the server's permission for other sites (CORS). No quality menu.
  * - mode "relay": everything goes through the Dixon server, for sources that block other sites.
+ *   It costs the server's data, so it's the last thing tried.
  *
- * Calls onFatal(kind) when playback can't continue so the caller can switch to the relay.
+ * Calls onFatal(kind) when playback can't continue so the caller can try the next mode.
  * Returns { hls, setLevel(index), destroy() }; index -1 = adaptive.
  */
 // Which attach currently owns each <video>: a stale attach must never touch the element.
@@ -21,12 +26,14 @@ export async function attachSource(video, source, mode, handlers) {
   owners.set(video, id);
   const isCurrent = () => owners.get(video) === id;
 
-  // Chrome reports a refused file request (403 without its Referer, etc.) as "format not
-  // supported" (code 4). For files played directly, try the relay before believing that.
+  // Chrome reports a refused request (403 without its Referer, etc.) as "format not supported"
+  // (code 4). For files played directly and for the browser's own HLS player, try the relay
+  // before believing that.
   const onVideoError = () => {
     if (!isCurrent()) return;
     const refusedOrUnsupported = video.error?.code === 4;
-    handlers.onFatal(refusedOrUnsupported && !(mode === "direct" && source.type === "file") ? "unsupported" : "network");
+    const relayMayHelp = mode === "native" || (mode === "direct" && source.type === "file");
+    handlers.onFatal(refusedOrUnsupported && !relayMayHelp ? "unsupported" : "network");
   };
   video.addEventListener("error", onVideoError);
   const cleanups = [() => video.removeEventListener("error", onVideoError)];
@@ -66,7 +73,32 @@ function pairedMaster(source, wrap) {
   return URL.createObjectURL(new Blob([text], { type: "application/vnd.apple.mpegurl" }));
 }
 
+// The browser's own HLS player gives no error when a server just never answers: give up on
+// it after this long and let the caller try the next mode.
+const NATIVE_START_MS = 12_000;
+
+/** The browser can play this HLS stream with its own player (iPhone, Android Chrome…). */
+export function canPlayNatively(source) {
+  if (source.type !== "hls" || source.audioUrl) return false; // a separate audio track needs hls.js
+  return Boolean(document.createElement("video").canPlayType("application/vnd.apple.mpegurl"));
+}
+
+// Requests that don't say which site the viewer is on (no Referer).
+const anonymous = (context, init) => new Request(context.url, { ...init, referrerPolicy: "no-referrer" });
+
 async function attachHls(video, source, mode, { onLevels, onLevelSwitch, onFatal, onSubtitleTracks = () => {} }, { isCurrent, cleanups, finish }) {
+  if (mode === "native") {
+    video.src = source.masterUrl || source.url;
+    const started = () => clearTimeout(timer);
+    const timer = setTimeout(() => isCurrent() && video.readyState < 1 && onFatal("network"), NATIVE_START_MS);
+    video.addEventListener("loadedmetadata", started, { once: true });
+    cleanups.push(() => {
+      clearTimeout(timer);
+      video.removeEventListener("loadedmetadata", started);
+    });
+    return finish();
+  }
+
   const wrap = (u) => (mode === "relay" ? relayUrl(source, u, { rewrite: true }) : u);
   let url;
   if (source.masterUrl) url = wrap(source.masterUrl);
@@ -75,7 +107,7 @@ async function attachHls(video, source, mode, { onLevels, onLevelSwitch, onFatal
     cleanups.push(() => URL.revokeObjectURL(url));
   } else url = wrap(source.url);
 
-  const { default: Hls } = await import("hls.js");
+  const { default: Hls, FetchLoader, fetchSupported } = await import("hls.js");
   if (!isCurrent()) return finish();
   if (Hls.isSupported()) {
     const hls = new Hls({
@@ -83,6 +115,8 @@ async function attachHls(video, source, mode, { onLevels, onLevelSwitch, onFatal
       lowLatencyMode: Boolean(source.live),
       backBufferLength: 90,
       maxBufferLength: 45,
+      // Direct: ask anonymously (the relay talks to our own server, which needs no hiding).
+      ...(mode === "direct" && fetchSupported() ? { loader: FetchLoader, fetchSetup: anonymous } : {}),
     });
     let mediaRecoveries = 0;
     hls.on(Hls.Events.MANIFEST_PARSED, (_e, data) => {

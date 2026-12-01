@@ -26,7 +26,7 @@ import {
 import { Spinner } from "@/components/ui/Spinner";
 import { LiveDot } from "@/components/ui/Badge";
 import { cn } from "@/lib/cn";
-import { attachSource, canUseRelay, formatTime } from "./engine";
+import { attachSource, canPlayNatively, canUseRelay, formatTime } from "./engine";
 import { reportError } from "@/lib/monitoring";
 import { setWatching } from "@/features/account/PresenceReporter";
 import { loadSubtitle } from "./subtitles";
@@ -116,9 +116,13 @@ export function Player({
       onLevelSwitch: (index, auto) => setLevel({ index, auto }),
       onFatal: (kind) => {
         if (cancelled) return;
-        if (mode === "direct" && canUseRelay(source) && kind !== "unsupported") {
+        // Every way that plays straight from the video's server comes before the relay, which
+        // costs the Dixon server's own data: direct → the browser's own player → relay.
+        const next =
+          kind === "unsupported" ? null : mode === "direct" && canPlayNatively(source) ? "native" : mode !== "relay" && canUseRelay(source) ? "relay" : null;
+        if (next) {
           resumeAt.current = video.currentTime || resumeAt.current;
-          setMode("relay"); // the source blocks other sites: go through the Dixon server
+          setMode(next);
         } else {
           reportError(new Error(`Playback failed: ${kind}`), { where: "player", type: source.type, mode, live: Boolean(source.live) });
           setError(

@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { motion } from "motion/react";
-import { Gamepad2, Gauge, House, Pin, Radio, ShieldCheck, Trophy, UserRound, WifiOff } from "lucide-react";
+import { Clapperboard, Gamepad2, Gauge, House, Pin, Radio, ShieldCheck, Trophy, UserRound, WifiOff } from "lucide-react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useAuth, isFirebaseConfigured } from "@/features/auth/AuthProvider";
 import { useShield } from "@/features/shield/ShieldProvider";
@@ -18,6 +18,7 @@ import { onSyncProblem } from "@/lib/userData";
 const NAV = [
   { to: "/", label: "Home", icon: House, end: true },
   { to: "/live", label: "Live", icon: Radio },
+  { to: "/movies", label: "Movies", icon: Clapperboard },
   { to: "/sports", label: "Sports", icon: Trophy },
   { to: "/games", label: "Games", icon: Gamepad2 },
   { to: "/sites", label: "Pinned", icon: Pin, desktopOnly: true },
@@ -111,7 +112,7 @@ function Shell() {
       <PresenceReporter />
 
       {/* Mobile tab bar */}
-      <nav className={cn("glass-strong fixed inset-x-3 bottom-[max(.75rem,env(safe-area-inset-bottom))] z-40 grid h-16 rounded-[22px] px-1.5 lg:hidden", admin ? "grid-cols-5" : "grid-cols-4")}>
+      <nav className={cn("glass-strong fixed inset-x-3 bottom-[max(.75rem,env(safe-area-inset-bottom))] z-40 grid h-16 rounded-[22px] px-1.5 lg:hidden", admin ? "grid-cols-6" : "grid-cols-5")}>
         {[...NAV.filter((n) => !n.desktopOnly && !n.hidden), ...(admin ? [ADMIN_NAV] : [])].map((item) => (
           <TabLink key={item.to} {...item} />
         ))}

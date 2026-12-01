@@ -11,6 +11,7 @@ import { closeBrowser, warmBrowser } from "./detect/browser.js";
 import { getBlocker } from "./detect/blocker.js";
 import { relayHandler, relayMirrorHandler, relayStats, signRelayToken } from "./relay.js";
 import { clientLogHandler } from "./clientLog.js";
+import { checkFrame } from "./frameCheck.js";
 import { HttpError } from "./safety.js";
 import { recordDetection, recordPresence, snapshot } from "./activity.js";
 import { billingConfig, startCheckout, verifyCheckout, webhookHandler } from "./billing.js";
@@ -99,6 +100,19 @@ app.post("/detect", requireUser, rateLimit, async (req, res, next) => {
   } catch (err) {
     recordDetection({ ok: false, url, user });
     err.context = { url };
+    next(err);
+  }
+});
+
+/* ---------- movies: can a site be shown inside the app? ---------- */
+
+// Not counted against the scan allowance (rateLimit): it reads one page's headers, cached an hour.
+app.get("/frame-check", requireUser, async (req, res, next) => {
+  const url = typeof req.query.url === "string" ? req.query.url.trim() : "";
+  if (!url || url.length > 2048) return res.status(400).json({ error: "Give a site link to check." });
+  try {
+    res.json(await checkFrame(url, req.get("origin")));
+  } catch (err) {
     next(err);
   }
 });

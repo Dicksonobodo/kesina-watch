@@ -11,6 +11,7 @@ import { Splash } from "@/components/layout/Splash";
 const page = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
 const AuthPage = page(() => import("@/features/auth/AuthPage"), "AuthPage");
 const LivePage = page(() => import("@/features/live/LivePage"), "LivePage");
+const MoviesPage = page(() => import("@/features/movies/MoviesPage"), "MoviesPage");
 const SportsPage = page(() => import("@/features/sports/SportsPage"), "SportsPage");
 const SitesPage = page(() => import("@/features/sites/SitesPage"), "SitesPage");
 const ProfilePage = page(() => import("@/features/profile/ProfilePage"), "ProfilePage");
@@ -55,6 +56,7 @@ export default function App() {
                       <Route element={<AppShell />}>
                         <Route index element={<HomeScreen />} />
                         <Route path="live" element={<LivePage />} />
+                        <Route path="movies" element={<MoviesPage />} />
                         <Route path="sports" element={<SportsPage />} />
                         <Route path="games" element={<GamesLayout />}>
                           <Route index element={<GamesHub />} />

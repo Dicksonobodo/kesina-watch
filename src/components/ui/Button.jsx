@@ -17,18 +17,23 @@ const sizes = {
   icon: "size-10",
 };
 
+/** The button look, for elements that aren't <button>s (a link that opens a new tab, say). */
+export function buttonClasses({ variant = "primary", size = "md", className } = {}) {
+  return cn(
+    "inline-flex shrink-0 items-center justify-center rounded-full font-semibold tracking-tight whitespace-nowrap",
+    "transition-all duration-200 active:scale-[.97] disabled:pointer-events-none disabled:opacity-45",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal",
+    variants[variant],
+    sizes[size],
+    className,
+  );
+}
+
 export function Button({ variant = "primary", size = "md", loading = false, className, children, disabled, ...props }) {
   return (
     <button
       disabled={disabled || loading}
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full font-semibold tracking-tight whitespace-nowrap",
-        "transition-all duration-200 active:scale-[.97] disabled:pointer-events-none disabled:opacity-45",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal",
-        variants[variant],
-        sizes[size],
-        className,
-      )}
+      className={buttonClasses({ variant, size, className })}
       {...props}
     >
       {loading && <Spinner />}
