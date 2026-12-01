@@ -9,8 +9,8 @@ const SITES = [
   {
     id: "free-movies",
     label: "Free movies",
-    name: "Play movies here",
-    url: "https://www.youtube.com/feed/storefront?bp=ogUCKAU%3D",
+    name: "Watch and Download here",
+    url: "https://phono.cc",
     blurb: "Full-length films, free to watch: classics, action, family and more.",
     tone: "from-signal/30 via-ink-800/60 to-ink-950",
   },
@@ -22,9 +22,9 @@ export function MoviesPage() {
     <WatchPage
       icon={Clapperboard}
       eyebrow="Movies"
-      title="Pick a film."
-      highlight="Press play."
-      intro="Free movie sites in one place. Tap Watch now to start browsing."
+      title=""
+      highlight=""
+      intro="Free movie sites in one place. Tap Watch and Download."
       sites={SITES}
     />
   );

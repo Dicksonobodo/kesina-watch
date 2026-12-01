@@ -56,7 +56,7 @@ function SiteCard({ site, index }) {
           {ready ? (
             <>
               <a href={site.url} target="_blank" rel="noopener noreferrer" className={buttonClasses({ size: "lg" })}>
-                <Play className="size-[18px]" fill="currentColor" /> Watch now
+                <Play className="size-[18px]" fill="currentColor" /> Visit now
               </a>
               <span className="flex items-center gap-1.5 text-xs text-white/60">
                 <ExternalLink className="size-3.5" /> Opens in a new tab
