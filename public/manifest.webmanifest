@@ -1,7 +1,7 @@
 {
   "name": "Dixon Watch",
   "short_name": "Dixon Watch",
-  "description": "Ad-free live streams, live football scores and stats, and football games to play with friends.",
+  "description": "Live football scores and stats, free movies, and football games to play with friends.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -25,19 +25,10 @@
       "purpose": "maskable"
     }
   ],
-  "share_target": {
-    "action": "/share",
-    "method": "GET",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url"
-    }
-  },
   "shortcuts": [
     {
-      "name": "Live",
-      "url": "/live",
+      "name": "Movies",
+      "url": "/movies",
       "icons": [
         {
           "src": "/icon-192.png",

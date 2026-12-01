@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Trophy, Eye, EyeOff, Lock, Mail, MousePointerClick, ShieldCheck, UserRound, Zap } from "lucide-react";
+import { ArrowRight, Clapperboard, Trophy, Eye, EyeOff, Lock, Mail, MousePointerClick, UserRound, Zap } from "lucide-react";
 import { useAuth, isFirebaseConfigured } from "./AuthProvider";
 import { authErrorMessage } from "./authErrors";
 import { Button } from "@/components/ui/Button";
@@ -227,12 +227,12 @@ export function AuthPage() {
 const SHOWCASE_PHOTOS = [
   { src: "/home/sports.webp", className: "left-[6%] top-[14%] w-[34%] -rotate-[8deg]", delay: 0 },
   { src: "/games/trophy.webp", className: "left-[34%] top-[6%] w-[38%] rotate-[3deg] z-10", delay: 0.6 },
-  { src: "/home/live.webp", className: "right-[4%] top-[20%] w-[32%] rotate-[10deg]", delay: 1.2 },
+  { src: "/home/movies.webp", className: "right-[4%] top-[20%] w-[32%] rotate-[10deg]", delay: 1.2 },
 ];
 
 const PERKS = [
-  { icon: ShieldCheck, text: "Live streams with ads and pop-ups blocked" },
   { icon: Trophy, text: "Live scores, tables and news for 35+ competitions" },
+  { icon: Clapperboard, text: "Free movies, one tap to play" },
   { icon: Zap, text: "Quizzes, predictions and battles with friends" },
 ];
 
@@ -265,9 +265,9 @@ function Showcase() {
 
       <div className="relative mt-auto p-10 pt-6">
         <h2 className="font-display text-[clamp(36px,4vw,56px)] leading-[0.98] font-extrabold tracking-tight">
-          Watch live. Follow the game.
+          Follow the game. Watch a film.
           <br />
-          <span className="text-signal text-glow">Zero ads.</span>
+          <span className="text-signal text-glow">Play with friends.</span>
         </h2>
         <ul className="mt-8 space-y-3">
           {PERKS.map(({ icon: Icon, text }) => (

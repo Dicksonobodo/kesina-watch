@@ -5,24 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "server": "npm --prefix server run dev",
-    "server:install": "npm --prefix server install",
     "build": "vite build",
-    "preview": "vite preview",
-    "tunnel": "npx --yes cloudflared tunnel --no-autoupdate --url http://localhost:8787"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@sentry/react": "^11.6.0",
     "cheerio": "^1.2.0",
     "clsx": "^2.1.1",
-    "dashjs": "^4.7.4",
     "firebase": "^13.0.0",
     "firebase-admin": "^14.5.0",
-    "hls.js": "^1.7.3",
     "jose": "^6.2.12",
     "lucide-react": "^1.54.0",
     "motion": "^14.1.0",
-    "mux.js": "^6.3.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-router-dom": "^7.18.4"

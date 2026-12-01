@@ -22,7 +22,7 @@ export const PHOTO_CREDITS = {
 
 export const HOME_CREDITS = [
   { photographer: "Mario Klassen", profile: "https://unsplash.com/@marioklassen", page: "https://unsplash.com/photos/high-angel-photography-of-football-stadium-70YxSTWa2Zw" },
-  { photographer: "ActionVance", profile: "https://unsplash.com/@actionvance", page: "https://unsplash.com/photos/crowd-facing-lighted-stage-eXVd7gDPO9A" },
+  { photographer: "Adhitya Sibikumar", profile: "https://unsplash.com/@adhitya_2505", page: "https://unsplash.com/photos/empty-cinema-hall-with-red-seats-and-large-screen-GvJBboqOebI" },
   { photographer: "Lars Bo Nielsen", profile: "https://unsplash.com/@lbnielsen", page: "https://unsplash.com/photos/man-in-yellow-long-sleeve-shirt-and-yellow-pants-playing-soccer-Wu7hYE7Lzzs" },
   { photographer: "Andri Aeschlimann", profile: "https://unsplash.com/@andr1_aeschli", page: "https://unsplash.com/photos/people-play-cards-around-a-wooden-table-DDcsoBjL7lQ" },
 ];

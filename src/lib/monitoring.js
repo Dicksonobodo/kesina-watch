@@ -1,13 +1,8 @@
 /*
- * Error tracking.
- * - Always: errors are sent to the Dixon server's /log endpoint, so they appear in the
- *   server log for free.
- * - Optional: set VITE_SENTRY_DSN (free Sentry plan) for a full dashboard with stack traces,
- *   browsers and counts. Sentry is only downloaded when a DSN is set.
+ * Error tracking: set VITE_SENTRY_DSN (free Sentry plan) for a dashboard with stack traces,
+ * browsers and counts. Sentry is only downloaded when a DSN is set; without one, nothing is sent.
  * Reports are de-duplicated and capped per visit so a loop can't flood anything.
  */
-
-import { serverUrl } from "./server";
 
 const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN;
 const RELEASE = import.meta.env.VITE_RELEASE || "dev";
@@ -70,25 +65,6 @@ export function reportError(error, context = {}) {
   sent++;
 
   sentry?.captureException(err, { tags: { where }, extra });
-
-  const API_URL = serverUrl();
-  if (!API_URL) return;
-  const body = JSON.stringify({
-    message: text,
-    stack: err.stack,
-    where,
-    page: location.pathname,
-    release: RELEASE,
-    uid: userId,
-    extra,
-  });
-  try {
-    if (!navigator.sendBeacon?.(`${API_URL}/log`, new Blob([body], { type: "text/plain" }))) {
-      fetch(`${API_URL}/log`, { method: "POST", body, keepalive: true, headers: { "Content-Type": "text/plain" } }).catch(() => {});
-    }
-  } catch {
-    /* never let reporting break the app */
-  }
 }
 
 function safeJson(value) {

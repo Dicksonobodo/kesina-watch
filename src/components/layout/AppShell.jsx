@@ -1,46 +1,28 @@
 import { Suspense, useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { motion } from "motion/react";
-import { Clapperboard, Gamepad2, Gauge, House, Pin, Radio, ShieldCheck, Trophy, UserRound, WifiOff } from "lucide-react";
+import { Clapperboard, Gamepad2, Gauge, House, Trophy, UserRound, WifiOff } from "lucide-react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useAuth, isFirebaseConfigured } from "@/features/auth/AuthProvider";
-import { useShield } from "@/features/shield/ShieldProvider";
-import { PresenceReporter } from "@/features/account/PresenceReporter";
-import { LiveSessionProvider } from "@/features/live/LiveSession";
 import { useAccount } from "@/features/account/AccountProvider";
 import { Logo } from "@/components/ui/Logo";
 import { Avatar } from "@/components/ui/Avatar";
 import { useGameIdentity } from "@/lib/gameIdentity";
-import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { cn } from "@/lib/cn";
-import { onSyncProblem } from "@/lib/userData";
 
 const NAV = [
   { to: "/", label: "Home", icon: House, end: true },
-  { to: "/live", label: "Live", icon: Radio },
   { to: "/movies", label: "Movies", icon: Clapperboard },
   { to: "/sports", label: "Sports", icon: Trophy },
   { to: "/games", label: "Games", icon: Gamepad2 },
-  { to: "/sites", label: "Pinned", icon: Pin, desktopOnly: true },
   // On phones, Profile is the avatar in the top bar (the tab bar holds the main sections).
   { to: "/profile", label: "Profile", icon: UserRound, hidden: true },
 ];
 const ADMIN_NAV = { to: "/admin", label: "Admin", icon: Gauge };
 
 export function AppShell() {
-  // Live (the scan, its result and the player) outlives page changes: see LiveSession.
-  return (
-    <LiveSessionProvider>
-      <Shell />
-    </LiveSessionProvider>
-  );
-}
-
-function Shell() {
   const { user } = useAuth();
   const location = useLocation();
-  const [syncProblem, setSyncProblem] = useState(null);
-  useEffect(() => onSyncProblem(setSyncProblem), []);
   const online = useOnline();
   const { admin } = useAccount();
   const game = useGameIdentity(Boolean(user));
@@ -63,7 +45,6 @@ function Shell() {
         </nav>
 
         <div className="mt-auto space-y-3">
-          <ShieldCard />
           <NavLink
             to="/profile"
             className={({ isActive }) =>
@@ -90,7 +71,6 @@ function Shell() {
       </header>
 
       {!isFirebaseConfigured && <PreviewBanner />}
-      {syncProblem && <SyncProblemBanner />}
       {!online && <OfflineBanner />}
 
       <main className="relative mx-auto w-full max-w-6xl px-4 pt-6 pb-32 sm:px-6 lg:px-10 lg:pt-10 lg:pb-16">
@@ -109,10 +89,8 @@ function Shell() {
         </motion.div>
       </main>
 
-      <PresenceReporter />
-
       {/* Mobile tab bar */}
-      <nav className={cn("glass-strong fixed inset-x-3 bottom-[max(.75rem,env(safe-area-inset-bottom))] z-40 grid h-16 rounded-[22px] px-1.5 lg:hidden", admin ? "grid-cols-6" : "grid-cols-5")}>
+      <nav className={cn("glass-strong fixed inset-x-3 bottom-[max(.75rem,env(safe-area-inset-bottom))] z-40 grid h-16 rounded-[22px] px-1.5 lg:hidden", admin ? "grid-cols-5" : "grid-cols-4")}>
         {[...NAV.filter((n) => !n.desktopOnly && !n.hidden), ...(admin ? [ADMIN_NAV] : [])].map((item) => (
           <TabLink key={item.to} {...item} />
         ))}
@@ -168,23 +146,6 @@ function TabLink({ to, label, icon: Icon, end }) {
   );
 }
 
-function ShieldCard() {
-  const { stats } = useShield();
-  return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-signal/[.12] to-transparent p-4 ring-1 ring-signal/20">
-      <div className="absolute -top-8 -right-8 size-24 rounded-full bg-signal/20 blur-2xl" />
-      <div className="relative flex items-center gap-2 text-signal">
-        <ShieldCheck className="size-4" />
-        <span className="font-mono text-[11px] font-medium tracking-[.18em] uppercase">Shield active</span>
-      </div>
-      <p className="relative mt-3 font-display text-3xl font-bold tracking-tight">
-        <AnimatedNumber value={stats.ads} />
-      </p>
-      <p className="relative text-xs text-mist-500">ads blocked for you</p>
-    </div>
-  );
-}
-
 function PreviewBanner() {
   return (
     <div className="relative mx-auto mt-4 max-w-6xl px-4 sm:px-6 lg:px-10">
@@ -219,7 +180,7 @@ function OfflineBanner() {
     <div className="relative mx-auto mt-4 max-w-6xl px-4 sm:px-6 lg:px-10">
       <div className="flex items-center gap-3 rounded-2xl bg-white/[.04] px-4 py-3 text-[13px] text-mist-300 ring-1 ring-white/10">
         <WifiOff className="size-4 shrink-0 text-mist-500" />
-        You're offline. Finding streams, playing and scores need a connection.
+        You're offline. Scores, movies and games need a connection.
       </div>
     </div>
   );
@@ -231,21 +192,6 @@ function PageLoading() {
       <div className="skeleton h-4 w-32 rounded-full" />
       <div className="skeleton h-12 w-2/3 max-w-md rounded-2xl" />
       <div className="skeleton h-14 w-full rounded-full" />
-    </div>
-  );
-}
-
-// Shown when Firestore refuses access: almost always the security rules aren't published.
-function SyncProblemBanner() {
-  return (
-    <div className="relative mx-auto mt-4 max-w-6xl px-4 sm:px-6 lg:px-10">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-live/[.08] px-4 py-3 text-[13px] text-mist-300 ring-1 ring-live/25">
-        <span className="font-mono text-[11px] font-medium tracking-wider text-live uppercase">Sync off</span>
-        <span>
-          Your pinned pages can&apos;t be saved: Firestore is refusing access. In the Firebase console, open Firestore → Rules, paste the contents of{" "}
-          <code className="font-mono text-mist-100">firestore.rules</code> and press Publish.
-        </span>
-      </div>
     </div>
   );
 }

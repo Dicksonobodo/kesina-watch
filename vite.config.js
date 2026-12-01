@@ -56,10 +56,8 @@ const config = {
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
-  // Loaded lazily (player / downloads); pre-bundling them stops a dev-server reload on first use.
-  optimizeDeps: { include: ["hls.js", "mux.js"] },
   build: {
-    // firebase and hls.js are large by nature and load in their own cached files.
+    // firebase is large by nature and loads in its own cached file.
     chunkSizeWarningLimit: 650,
     rolldownOptions: {
       output: {

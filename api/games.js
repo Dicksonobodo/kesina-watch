@@ -10,7 +10,6 @@ import { blockPerson, clearChat, editMessage, openChat, reactTo, reportPerson, s
 import { createGame, getGame, moveGame, rematch as rematchGame } from "./_lib/games/cgames.js";
 import { behindPlayers } from "./_lib/games/cg/behind.js";
 import { deleteCreation, getCreation, listCreations, saveCreation } from "./_lib/games/creations.js";
-import { addFeatured, listFeatured, removeFeatured } from "./_lib/games/featured.js";
 import { finishKeepy, startKeepy } from "./_lib/games/keepy.js";
 import { playSolo, shootoutPlayers, startSolo } from "./_lib/games/shootout.js";
 import { answerRoom, cancelRoom, createRoom, friendsRanking, getRoom, joinRoom, kickRoom, quickMatch, rematch, tickRoom } from "./_lib/games/battle.js";
@@ -28,7 +27,7 @@ import { GameError, msToWeekEnd, rateLimit } from "./_lib/games/util.js";
  */
 
 // Calls that don't count as "playing today" for the admin numbers.
-const NOT_ACTIVITY = new Set(["me", "admin.stats", "home.summary", "lb.get", "q.pending", "career.names", "footle.players", "grid.get", "chat.sync", "chat.search", "chat.open", "cg.get", "live.featured", "create.list", "create.get", "behind.players", "so.players"]);
+const NOT_ACTIVITY = new Set(["me", "admin.stats", "home.summary", "lb.get", "q.pending", "career.names", "footle.players", "grid.get", "chat.sync", "chat.search", "chat.open", "cg.get", "create.list", "create.get", "behind.players", "so.players"]);
 
 const ACTIONS = {
   /* who am I (no database access: used by the sidebar to show the Admin link) */
@@ -105,11 +104,6 @@ const ACTIONS = {
   "cg.move": (who, b) => moveGame(who, String(b.id ?? ""), b),
   "cg.rematch": (who, b) => rematchGame(who, String(b.id ?? "")),
   "behind.players": async () => ({ list: (await behindPlayers()).map((p) => [p.id, p.name, p.team]) }), // [id, name, club]: about 3,000 players, kept small
-
-  /* lives an admin pinned for everyone (Live page) */
-  "live.featured": () => listFeatured(),
-  "live.feature.add": (who, b) => addFeatured(who, b),
-  "live.feature.remove": (who, b) => removeFeatured(who, b.id),
 
   /* tournaments and line-ups people make for their own games */
   "create.list": (who, b) => listCreations(who, String(b.kind ?? "")),
@@ -196,27 +190,7 @@ async function databaseSpeed(projectId) {
   }
 }
 
-/**
- * Where the Live (detection) server is right now. It runs on a laptop behind a tunnel whose address
- * changes; the laptop saves it in config/server and refreshes it every minute (server/scripts/go-live.mjs).
- * An address not refreshed for a while means the laptop is off, so it counts as offline.
- */
-async function liveServer() {
-  let url = null;
-  let at = 0;
-  try {
-    const doc = await (await getStore()).get("config/server");
-    url = doc?.url ?? null;
-    at = doc?.at ?? 0;
-  } catch {
-    /* no database: no address */
-  }
-  const online = Boolean(url) && Date.now() - at < 150_000;
-  return Response.json({ url: online ? url : null, online, checkedAt: Date.now() }, { headers: { "Cache-Control": "public, max-age=5, s-maxage=10" } });
-}
-
 export async function GET(request) {
-  if (request && new URL(request.url).searchParams.get("what") === "server") return liveServer();
   const sa = parseServiceAccount();
   const projectId = projectIdFromEnv();
   const checks = {

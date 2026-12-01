@@ -1,20 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { motion } from "motion/react";
-import { ArrowRight, CalendarCheck, Coins, Flame, Gamepad2, Newspaper, Play, Radio, Trophy } from "lucide-react";
+import { ArrowRight, CalendarCheck, Clapperboard, Coins, Flame, Gamepad2, Newspaper, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { LiveDot } from "@/components/ui/Badge";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { XpBar } from "@/features/games/GamesProvider";
 import { gamesApi } from "@/lib/games";
 import { greeting } from "@/lib/format";
-import { useUserCollection } from "@/lib/userData";
 import { cn } from "@/lib/cn";
 import { HOME_CREDITS } from "@/features/games/photoCredits";
 
 /*
  * The home screen: a photo hero, what's live right now, the three things Dixon Watch does
- * (each with a photo), the player's game progress, pinned channels and the latest football news.
+ * (each with a photo), the player's game progress and the latest football news.
  */
 
 const ease = [0.22, 1, 0.36, 1];
@@ -35,20 +34,10 @@ function useJson(url) {
 }
 
 export function HomeScreen() {
-  const [params] = useSearchParams();
-  const link = params.get("u");
-  // Links shared into the app (?u=<stream page>, the bookmarklet and Android Share) go straight to Live.
-  if (link) return <Navigate to={`/live?u=${encodeURIComponent(link)}`} replace />;
-  return <HomeContent />;
-}
-
-function HomeContent() {
   const { user } = useAuth();
   const first = (user?.displayName || "").split(" ")[0];
   const sports = useJson("/api/sports/matches?day=0&sport=football");
   const news = useJson("/api/sports/news");
-  const { items: sites } = useUserCollection(user?.uid, "sites");
-  const channels = sites.filter((s) => s.kind === "live").slice(0, 4);
   const [game, setGame] = useState(null);
   useEffect(() => {
     gamesApi("home.summary").then(setGame).catch(() => setGame({ profile: null }));
@@ -72,20 +61,20 @@ function HomeContent() {
             {first && `, ${first}`}
           </p>
           <h1 className="mt-4 max-w-3xl font-display text-[clamp(32px,4.8vw,60px)] leading-[1] font-extrabold tracking-[-0.035em] text-balance">
-            Football, live scores and games.
+            Football, movies and games.
             <br />
-            <span className="text-signal">No ads in the way.</span>
+            <span className="text-signal">All in one place.</span>
           </h1>
-          <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-mist-300">Watch live streams cleanly, follow every match across 35+ competitions, and play quizzes and predictions with your friends.</p>
+          <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-mist-300">Follow every match across 35+ competitions, put on a free movie, and play quizzes and predictions with your friends.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/live">
+            <Link to="/sports">
               <Button size="lg">
-                <Play className="size-[18px]" /> Watch live
+                <Trophy className="size-[18px]" /> Live scores
               </Button>
             </Link>
-            <Link to="/sports">
+            <Link to="/movies">
               <Button size="lg" variant="ghost">
-                <Trophy className="size-[18px]" /> Live scores
+                <Clapperboard className="size-[18px]" /> Watch movies
               </Button>
             </Link>
             <Link to="/games">
@@ -132,7 +121,7 @@ function HomeContent() {
       {/* ---------- the three things ---------- */}
       <section className="grid gap-3 md:grid-cols-3">
         {[
-          { to: "/live", img: "live", title: "Live streams, cleaned", text: "Paste a concert, show or channel page. We find every live stream on it and play them ad-free.", icon: Radio },
+          { to: "/movies", img: "movies", title: "Free movies", text: "Full-length films, free to watch: classics, action, family and more. One tap and it plays.", icon: Clapperboard },
           { to: "/sports", img: "sports", title: "Every match, every score", text: "Live scores, tables, line-ups, highlights and stats for football, basketball, NFL and more.", icon: Trophy },
           { to: "/games", img: "games", title: "Play with friends", text: "Quizzes, match predictions and head-to-head battles. Earn XP and climb the weekly board.", icon: Gamepad2 },
         ].map((c, i) => (
@@ -157,32 +146,9 @@ function HomeContent() {
         ))}
       </section>
 
-      {/* ---------- your games + your channels ---------- */}
-      <section className="grid gap-3 lg:grid-cols-[1.2fr_1fr]">
+      {/* ---------- your games ---------- */}
+      <section>
         <GameStrip game={game} />
-        <div className="rounded-3xl bg-white/[.025] p-5 ring-1 ring-white/[.06] sm:p-6">
-          <h3 className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
-            <Radio className="size-4 text-live" /> Your channels
-          </h3>
-          {channels.length === 0 ? (
-            <p className="mt-3 text-sm leading-relaxed text-mist-500">Pin a live page and it shows up here for one-tap watching.</p>
-          ) : (
-            <ul className="mt-3 grid gap-2">
-              {channels.map((c) => (
-                <li key={c.id}>
-                  <Link to={`/live?u=${encodeURIComponent(c.url)}`} className="flex items-center gap-3 rounded-2xl bg-white/[.04] px-3.5 py-2.5 ring-1 ring-white/[.06] transition hover:bg-white/[.07]">
-                    <LiveDot />
-                    <span className="min-w-0 flex-1 truncate text-sm font-semibold">{c.name}</span>
-                    <Play className="size-3.5 text-mist-500" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-          <Link to="/live" className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-signal">
-            Find a stream <ArrowRight className="size-3.5" />
-          </Link>
-        </div>
       </section>
 
       {/* ---------- news ---------- */}

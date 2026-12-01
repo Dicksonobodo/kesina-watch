@@ -1,24 +1,16 @@
 # Dixon Watch
 
-Live streams with no ads, and live scores for football and other sports.
+Live scores for football and other sports, free movies, and football games to play with friends.
 
 - **Website:** Vite + React (JavaScript) + Tailwind CSS v4 + Firebase (Auth + Firestore)
-- **Sports API:** Vercel functions in `api/sports/*` (no server to run)
-- **Detection server** (`server/`, only for Live): Node + Express + headless Chrome (Puppeteer) + Ghostery ad-blocker
+- **Sports and Games APIs:** Vercel functions in `api/` (no server of your own to run)
 
 ## Run it locally
 
 ```bash
 npm install
-npm run dev            # http://localhost:5173 (also serves the Sports API)
-
-# Live also needs the detection server, in a second terminal:
-npm run server:install # first time only
-npm run server         # http://localhost:8787
+npm run dev            # http://localhost:5173 (also serves the Sports and Games APIs)
 ```
-
-The server uses the Chrome or Edge already installed on your PC (set `CHROME_PATH` in `server/.env` if it can't find one).
-Visiting <http://localhost:8787/health> shows whether it found a browser. Put the server's address in `VITE_API_URL` in `.env`.
 
 ## Connect Firebase (free plan)
 
@@ -48,19 +40,11 @@ Without Firebase keys, local dev signs you in as a **preview user** so you can e
 
 ### Home (`/`)
 
-A photo hero, what is live right now (or the next matches today), the three things the site does (each with a photo), your game progress and daily challenge, your pinned channels, and the latest football news. Links shared into the app (`/?u=<page>`, the bookmarklet and Android Share) still go straight to Live.
+A photo hero, what is live right now (or the next matches today), the three things the site does (each with a photo), your game progress and daily challenge, and the latest football news.
 
-### Live (`/live`)
+### Movies (`/movies`)
 
-Paste a concert, programme or channel page, an event page with several feeds, or a direct `.m3u8` / IPTV `.m3u` link.
-
-- **Several streams on one page** are all found and listed **with their titles**. Tap one to watch it; close the player (or use the streams menu inside it) to watch another. Only one plays at a time.
-- **Where titles come from:** the text of the channel button the stream came from, a name next to the address in the page's script (`{"name":"Arise News","url":"…m3u8"}`), the player's iframe/frame title, `#EXTINF` names in channel lists, then a readable name from the stream's address.
-- **Channel buttons and tabs** are clicked through (up to 8, 14 seconds) so every stream the page can show gets requested. Buttons that would leave the page are skipped.
-- **Channel lists** (IPTV `.m3u`): up to 16 working channels are probed and listed.
-- A single live stream starts playing straight away; a page with several waits for you to pick.
-- The player is full screen, ad-free, with live-edge button, quality menu, subtitles, picture-in-picture and keyboard shortcuts. If a source blocks playback from other sites, the stream goes through the server's relay.
-- Pinned live pages sit below the box and under **Pinned** (`/sites`).
+A card per movie site (the `SITES` list in `src/features/movies/MoviesPage.jsx`). **Watch now** opens the site in a new tab.
 
 ### Games (`/games`)
 
@@ -114,11 +98,11 @@ Without `FIREBASE_SERVICE_ACCOUNT` the games run on an in-memory store. Locally 
 
 ### Admin (`/admin`, admins only)
 
-One page for everything. The **Games** section always works (players, activity today, predictions, battles, the question review queue), because it reads what the games store in Firestore. The **Live server** section (who is online, who is watching which stream, detections, errors, server health) joins in by itself when the Live detection server is running and `VITE_API_URL` points to it. Who counts as an admin: `ADMIN_EMAILS` on Vercel (for the games) and in `server/.env` (for the Live server).
+Players, activity today, predictions, battles and the question review queue, read from what the games store in Firestore. Who counts as an admin: `ADMIN_EMAILS` on Vercel.
 
 ### Profile (`/profile`)
 
-Account details, the "Send to Dixon Watch" bookmarklet and Premium (Paystack).
+Account details and your username.
 
 ## Photo credits
 
@@ -151,9 +135,7 @@ Everything lives under `users/{uid}` and only that user can read or write it (`f
 
 | Path | What |
 |---|---|
-| `users/{uid}` | profile (name, email, avatar, plan) |
-| `users/{uid}/sites/{id}` | pinned live pages (name, url) |
-| `users/{uid}/stats/shield` | all-time ads / pop-ups blocked and pages shielded |
+| `users/{uid}` | profile (name, email, avatar) |
 
 Without Firebase keys (preview mode) the same data is kept in `localStorage`.
 
@@ -161,25 +143,12 @@ Without Firebase keys (preview mode) the same data is kept in `localStorage`.
 
 ### Website → Vercel
 
-1. Put the project on GitHub, then in Vercel: **Add New → Project → import the repo**. `vercel.json` already sets the build, page routing, caching and security headers (`.vercelignore` keeps `server/` out).
-2. Vercel → **Settings → Environment Variables**: add every `VITE_FIREBASE_*` value from `.env`, plus `VITE_API_URL` (the detection server's https address, only needed for Live) and optionally `VITE_SENTRY_DSN`.
+1. Put the project on GitHub, then in Vercel: **Add New → Project → import the repo**. `vercel.json` already sets the build, page routing, caching and security headers.
+2. Vercel → **Settings → Environment Variables**: add every `VITE_FIREBASE_*` value from `.env`, and optionally `VITE_SENTRY_DSN`.
 3. Deploy. You get `https://<project>.vercel.app`.
 4. Firebase console → **Authentication → Settings → Authorized domains → Add** your Vercel domain.
 
-Sports works as soon as the website is deployed. Live needs the detection server.
-
-### Detection server (Live only; can't run on Vercel: it needs Chrome and long-running streams)
-
-**From your laptop (free, no account, no redeploys):** double-click **`Start Live server.cmd`** (or `cd server && npm run live`) and leave the window open. It:
-
-1. starts the server on port 8787,
-2. opens a free Cloudflare tunnel to it (`server/bin/cloudflared.exe`, a single program, not installed; not in git), which gives an https address like `https://word-word-word.trycloudflare.com`,
-3. saves that address in Firestore (`config/server`, using `FIREBASE_SERVICE_ACCOUNT` from `.env`) and refreshes it every minute. The website asks `/api/games?what=server` for it (`src/lib/server.js`), so a new address each start needs no rebuild. An address not refreshed for 2½ minutes counts as offline, and Ctrl+C clears it, so visitors see "Live is offline right now" instead of a broken page,
-4. allows the live site (`https://dixon-watch.vercel.app` and its previews) on top of `ALLOWED_ORIGINS` in `server/.env`.
-
-The laptop has to stay on, awake and online while people watch (set Windows not to sleep when plugged in). If the tunnel drops it opens a new one and publishes the new address by itself. On this computer, a `VITE_API_URL` of `http://localhost:8787` is used directly; on the web a localhost address is ignored.
-
-**For real users (24/7):** a small VPS with [deploy/README.md](deploy/README.md).
+Everything works as soon as the website is deployed.
 
 ### Your own hosting (Apache / cPanel) instead
 
@@ -187,9 +156,8 @@ The laptop has to stay on, awake and online while people watch (set Windows not 
 
 ## Reliability & monitoring
 
-- **Errors:** crashes in a visitor's browser are sent to the server's `/log` endpoint (shown in its log as `"msg":"client error"`). Add a free Sentry DSN (`VITE_SENTRY_DSN`) for a dashboard.
+- **Errors:** add a free Sentry DSN (`VITE_SENTRY_DSN`) to see crashes in visitors' browsers on a dashboard.
 - **Crash screens:** a crashing page shows a friendly screen while the sidebar keeps working.
-- **Load protection (server):** at most `BROWSER_SLOTS` headless pages at once with a bounded queue, identical requests merged, 75s detection timeout, relay streams capped per user and overall.
 - **Sports API:** every source is cached, a failing source serves the last good copy, and a first-time failure is retried on the next request.
 
 ## Project layout
@@ -200,15 +168,9 @@ src/
   components/layout   AppShell (sidebar + mobile tab bar), Splash
   features/auth       Firebase auth provider, sign-in page, route guard
   features/sports     scores, match centre, tables, leaders, search, player photos
-  features/live       Live page
-  features/home       detection progress, result and the streams list
-  features/player     the clean player
-  features/sites      pinned pages
+  features/movies     movie sites
   features/games      game zone: hub, quiz runner, predictor, battles, boards, shop
   features/profile    account page
 api/sports            Vercel functions behind the Sports page
 api/games.js          the one games function; logic in api/_lib/games/
-server/src
-  index.js            Express app: /health, /detect, /relay, billing
-  detect/             metadata, ad-blocker, headless browser, media probing, stream grouping (streams.js)
 ```
